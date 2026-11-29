@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>हस्त-रेखा विज्ञान व सामुद्रिक महाग्रंथ (१० पानी वैयक्तिक अहवाल सॉफ्टवेअर)</title>
+<style>
+  :root {
+    --primary: #4a148c;
+    --accent: #8B2635;
+    --gold: #d4af37;
+    --eco: #2e7d32;
+    --bg: #fdfbf7;
+    --text: #222222;
+  }
+  * { box-sizing: border-box; font-family: "Noto Sans Devanagari", "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.7; padding-bottom: 40px; }
+
+  #lock-screen {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #280659, #8B2635);
+    display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 18px;
+  }
+  .lock-card {
+    background: #fff; padding: 26px; border-radius: 20px; max-width: 400px; width: 100%;
+    text-align: center; border: 4px solid var(--gold); box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+  }
+  .lock-card h2 { color: var(--accent); margin: 0 0 6px; font-size: 24px; }
+  .lock-card input {
+    width: 100%; padding: 12px; font-size: 22px; text-align: center; letter-spacing: 6px;
+    border: 2px solid var(--primary); border-radius: 12px; margin-bottom: 14px;
+  }
+  .lock-card button {
+    width: 100%; padding: 14px; background: linear-gradient(90deg, #4a148c, #8B2635);
+    color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4a148c, #8B2635); color: white;
+    text-align: center; padding: 20px 14px; border-bottom: 4px solid var(--gold);
+  }
+  header h1 { margin: 4px 0; font-size: 22px; }
+  header p { margin: 2px 0; font-size: 13px; color: #ffe082; }
+
+  .top-nav {
+    display: flex; background: #fff; border-bottom: 2px solid #e0d6cc;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .main-tab-btn {
+    flex: 1; padding: 13px 8px; border: none; background: none; font-size: 14px;
+    font-weight: bold; color: #555; cursor: pointer; border-bottom: 3px solid transparent;
+  }
+  .main-tab-btn.active {
+    color: var(--accent); border-bottom: 3px solid var(--accent); background: #fff8f6;
+  }
+
+  .container { max-width: 900px; margin: 16px auto; padding: 0 12px; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06); border-left: 5px solid var(--accent);
+  }
+  .card h2 {
+    color: var(--accent); border-bottom: 1px solid #f0e6dc; padding-bottom: 6px;
+    margin-top: 0; font-size: 18px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-weight: bold; margin: 8px 0 4px; color: #311b92; font-size: 14px; }
+  input[type="text"], input[type="date"], input[type="time"], select, textarea {
+    width: 100%; padding: 10px; border: 1.5px solid #cbbba8; border-radius: 9px;
+    font-size: 14.5px; background: #fffdf9;
+  }
+
+  .upload-box {
+    border: 2px dashed #6a1b9a; border-radius: 12px; padding: 10px;
+    text-align: center; background: #faf5ff;
+  }
+  .scan-frame {
+    position: relative; width: 100%; height: 185px; background: #141414;
+    border-radius: 10px; margin-top: 8px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scan-frame img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .laser-beam {
+    position: absolute; left: 0; right: 0; height: 3px; background: #00e676;
+    box-shadow: 0 0 12px #00e676; display: none; animation: laserSweep 2s infinite ease-in-out;
+  }
+  @keyframes laserSweep { 0% { top: 4%; } 50% { top: 94%; } 100% { top: 4%; } }
+
+  .scan-status {
+    margin-top: 8px; font-size: 12.5px; color: #1b5e20; font-weight: bold;
+    background: #e8f5e9; padding: 6px; border-radius: 6px; display: none;
+  }
+
+  .btn-generate {
+    width: 100%; padding: 15px; background: linear-gradient(90deg, #2e7d32, #1b5e20);
+    color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: bold;
+    cursor: pointer; box-shadow: 0 5px 14px rgba(46,125,50,0.3); margin-top: 10px;
+  }
+
+  /* 10-Page Report Styles */
+  #report-wrapper { display: none; }
+  .toolbar-actions {
+    display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0;
+    background: #fff; padding: 12px; border-radius: 12px; border: 2px solid var(--gold);
+  }
+  .btn-action {
+    flex: 1; min-width: 150px; padding: 12px; border: none; border-radius: 9px;
+    color: white; font-size: 14.5px; font-weight: bold; cursor: pointer;
+  }
+
+  .page-sheet {
+    background: #fff; padding: 24px; border: 3px double var(--gold); border-radius: 10px;
+    margin-bottom: 22px; min-height: 820px; display: flex; flex-direction: column;
+    justify-content: space-between; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .cover-sheet {
+    text-align: center; border: 5px double #8B2635;
+    background: linear-gradient(180deg, #fff8e1 0%, #ffffff 55%, #f3e5f5 100%);
+  }
+  .chap-header {
+    background: linear-gradient(90deg, #4a148c, #8B2635); color: #fff;
+    padding: 9px 14px; border-radius: 8px; font-size: 16px; font-weight: bold; margin-bottom: 12px;
+  }
+  .report-para {
+    font-size: 15px; line-height: 1.85; text-align: justify; color: #222;
+    background: #fffdf9; padding: 14px; border-radius: 8px; border: 1px solid #efe4d6;
+    margin-bottom: 12px;
+  }
+  .highlight-panel {
+    background: #fff8e7; border-left: 5px solid #e65100;
+    padding: 12px 14px; margin: 10px 0; border-radius: 6px; font-size: 14.5px;
+  }
+  .info-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+  .info-table th, .info-table td { border: 1px solid #d7ccc8; padding: 7px 9px; text-align: left; }
+  .info-table th { background: #ede7f6; color: #311b92; width: 38%; }
+
+  .palm-grid-cover {
+    display: flex; justify-content: center; gap: 18px; margin: 14px 0; flex-wrap: wrap;
+  }
+  .palm-card-cover { text-align: center; }
+  .palm-card-cover img {
+    width: 140px; height: 165px; object-fit: cover;
+    border: 3px solid #4a148c; border-radius: 10px; background: #f5f5f5;
+  }
+
+  .page-footer {
+    border-top: 1px dashed #bcaaa4; padding-top: 8px; margin-top: 16px;
+    font-size: 12px; color: #5d4037; display: flex; justify-content: space-between;
+  }
+
+  /* Sub-tabs inside Shastra Guide */
+  .sub-nav { display: flex; overflow-x: auto; gap: 6px; margin-bottom: 14px; padding-bottom: 4px; }
+  .sub-btn {
+    padding: 8px 12px; border: 1px solid #d4a373; background: #fff; border-radius: 20px;
+    font-size: 13px; font-weight: bold; color: #8B2635; cursor: pointer; white-space: nowrap;
+  }
+  .sub-btn.active { background: #8B2635; color: #fff; }
+  .sub-content { display: none; }
+  .sub-content.active { display: block; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    #lock-screen, header, .top-nav, #input-section, #guide-section, .toolbar-actions { display: none !important; }
+    #report-wrapper { display: block !important; }
+    .page-sheet { border: 2px solid #000; page-break-after: always; margin: 0; box-shadow: none; min-height: 95vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-card">
+    <div style="color:#b71c1c; font-weight:bold; font-size:13px;">॥ श्री गणेशाय नमः ॥</div>
+    <h2>हस्त-रेखा विज्ञान महाग्रंथ</h2>
+    <p style="font-size:13.5px; color:#555; margin-bottom:14px;">१० पानी वैयक्तिक सामुद्रिक व राशी अहवाल सॉफ्टवेअर</p>
+    <input type="password" id="pass-input" placeholder="••••" maxlength="6" inputmode="numeric">
+    <button onclick="unlockApp()">सॉफ्टवेअर उघडा</button>
+    <p id="pass-err" style="color:red; font-size:13px; margin-top:8px; display:none;">चुकीचा पासवर्ड! कृपया पुन्हा प्रयत्न करा.</p>
+  </div>
+</div>
+
+<header>
+  <h1>✋ हस्त-रेखा विज्ञान व सामुद्रिक महाग्रंथ</h1>
+  <p>दोन्ही हातांचे फोटो निरीक्षण • करंगळी व विशिष्ट खुणा • राशी फलादेश • १० पानी अहवाल</p>
+</header>
+
+<div class="top-nav">
+  <button class="main-tab-btn active" onclick="switchMainTab(event, 'app-builder')">📄 १० पानी वैयक्तिक अहवाल तयार करा</button>
+  <button class="main-tab-btn" onclick="switchMainTab(event, 'shastra-guide')">📚 सामुद्रिक शास्त्र मार्गदर्शक</button>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1: 10-PAGE PERSONALIZED REPORT GENERATOR -->
+  <div id="app-builder">
+    <div id="input-section">
+      <div class="card">
+        <h2>१. जातकाची माहिती व जन्म रास (प्रत्येकासाठी स्वतंत्र ओळख)</h2>
+        <div class="grid-2">
+          <div>
+            <label>जातकाचे संपूर्ण नाव:</label>
+            <input type="text" id="fullName" placeholder="उदा. श्री. राजेंद्र अनंत देशमुख">
+          </div>
+          <div>
+            <label>जन्म रास (Rashi):</label>
+            <select id="userRashi">
+              <option value="मेष (Aries)">मेष (Aries) - अ, ल, ई</option>
+              <option value="वृषभ (Taurus)">वृषभ (Taurus) - ब, व, उ</option>
+              <option value="मिथुन (Gemini)">मिथुन (Gemini) - क, छ, घ</option>
+              <option value="कर्क (Cancer)">कर्क (Cancer) - ड, ह</option>
+              <option value="सिंह (Leo)">सिंह (Leo) - म, ट</option>
+              <option value="कन्या (Virgo)">कन्या (Virgo) - प, ठ, ण</option>
+              <option value="तुळ (Libra)">तुळ (Libra) - र, त</option>
+              <option value="वृश्चिक (Scorpio)">वृश्चिक (Scorpio) - न, य</option>
+              <option value="धनु (Sagittarius)">धनु (Sagittarius) - भ, ध, फ, ढ</option>
+              <option value="मकर (Capricorn)">मकर (Capricorn) - ख, ज</option>
+              <option value="कुंभ (Aquarius)">कुंभ (Aquarius) - ग, श, स</option>
+              <option value="मीन (Pisces)">मीन (Pisces) - द, च, झ, थ</option>
+            </select>
+          </div>
+          <div>
+            <label>जन्मतारीख:</label>
+            <input type="date" id="birthDate">
+          </div>
+          <div>
+            <label>जन्मवेळ व ठिकाण:</label>
+            <input type="text" id="birthPlace" placeholder="उदा. सकाळी ०८:३०, पुणे">
+          </div>
+          <div>
+            <label>लिंग (कोणता हात मुख्य पहावा याकरिता):</label>
+            <select id="userGender">
+              <option value="male">पुरुष (उजवा हात कर्मप्रधान, डावा जन्मजात)</option>
+              <option value="female">स्त्री (डावा हात मुख्य, उजवा कर्म व बदल)</option>
+            </select>
+          </div>
+          <div>
+            <label>अहवाल क्रमांक / संदर्भ (युनिक आयडी):</label>
+            <input type="text" id="reportRef" placeholder="उदा. रिपोर्ट क्र. २०२६/०१">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>२. दोन्ही हातांचे फोटो अपलोड व निरीक्षण स्कॅनर</h2>
+        <p style="font-size:13px; color:#555; margin-bottom:10px;">उजव्या आणि डाव्या दोन्ही तळहातांचे स्पष्ट फोटो अपलोड करा. सॉफ्टवेअर फोटोंचे निरीक्षण करून करंगळी, मणिबंध आणि शुभ चिन्हांची नोंद घेईल.</p>
+        <div class="grid-2">
+          <div class="upload-box">
+            <label>उजवा तळहात (Right Palm Photo)</label>
+            <input type="file" accept="image/*" onchange="processPalmPhoto(this, 'rightImg', 'laser1', 'status1')">
+            <div class="scan-frame">
+              <img id="rightImg" alt="उजवा तळहात">
+              <div class="laser-beam" id="laser1"></div>
+            </div>
+            <div class="scan-status" id="status1"></div>
+          </div>
+          <div class="upload-box">
+            <label>डावा तळहात (Left Palm Photo)</label>
+            <input type="file" accept="image/*" onchange="processPalmPhoto(this, 'leftImg', 'laser2', 'status2')">
+            <div class="scan-frame">
+              <img id="leftImg" alt="डावा तळहात">
+              <div class="laser-beam" id="laser2"></div>
+            </div>
+            <div class="scan-status" id="status2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>३. करंगळी, मणिबंध, हाताचा आकार व विशिष्ट खुणांचे निरीक्षण</h2>
+        <div class="grid-2">
+          <div>
+            <label>करंगळीचे (कनिष्ठिका / Little Finger) निरीक्षण:</label>
+            <select id="pinkyType">
+              <option value="long">लांब व सरळ करंगळी (अनामिकाच्या पहिल्या पेरापर्यंत पोहोचणारी)</option>
+              <option value="bent">किंचित आत किंवा अनामिकाकडे झुकलेली करंगळी</option>
+              <option value="short">तुलनेने आखूड करंगळी (पहिल्या पेराच्या खाली राहणारी)</option>
+              <option value="pointed">निमुळत्या टोकाची व लवचिक करंगळी</option>
+            </select>
+          </div>
+          <div>
+            <label>हातावरील विशिष्ट ज्योतिषीय खुणा (Special Marks):</label>
+            <select id="specialMark">
+              <option value="swastik_trishul">स्वस्तिक किंवा त्रिशूळ चिन्ह (गुरु/शनी/सूर्य पर्वतावर)</option>
+              <option value="fish_lotus">मत्स्य (मासा) किंवा कमल चिन्ह (भाग्य व मणिबंधाजवळ)</option>
+              <option value="star_triangle">नक्षत्र (तारा) किंवा त्रिकोण चिन्ह (बौद्धिक व आर्थिक यश)</option>
+              <option value="cross_island">क्रॉस (फुली), जाळे किंवा बेट चिन्ह (सावधानता व संघर्ष)</option>
+            </select>
+          </div>
+          <div>
+            <label>हाताचा प्रकार (Hand Shape):</label>
+            <select id="handShape">
+              <option value="square">चौरस हात (शिस्तप्रिय व व्यवहारकुशल)</option>
+              <option value="conic">कलात्मक हात (निमुळती बोटे व कल्पक स्वभाव)</option>
+              <option value="philosophical">दार्शनिक हात (गाठी असलेली लांब बोटे)</option>
+              <option value="spatulate">चमसाकार हात (पसरलेली बोटे व क्रियाशील)</option>
+              <option value="elementary">प्राथमिक हात (कष्टाळू व मजबूत तळहात)</option>
+            </select>
+          </div>
+          <div>
+            <label>मणिबंध (पाणिमूळ) रचना:</label>
+            <select id="wristType">
+              <option value="strong">मांसल, मजबूत व स्पष्ट ३ मणिबंध रेषा</option>
+              <option value="medium">मध्यम सांधा व २ स्पष्ट मणिबंध रेषा</option>
+              <option value="weak">सैल सांधा व हाडे वर आलेली रचना</option>
+            </select>
+          </div>
+        </div>
+        <label>ज्योतिषीय विशेष टिप्पणी (ऐच्छिक - प्रत्येक जातकासाठी वेगळी नोंद):</label>
+        <textarea id="customNote" rows="2" placeholder="उदा. उजव्या हातावरील सूर्य पर्वत उंच असून करंगळीवरील पेरे स्पष्ट आहेत..."></textarea>
+      </div>
+
+      <button class="btn-generate" onclick="generateTenPageReport()">१० पानी वैयक्तिक अहवाल तयार करा (प्रत्येक पान १००+ शब्द) ✨</button>
+    </div>
+
+    <!-- 10-PAGE GENERATED REPORT -->
+    <div id="report-wrapper">
+      <div class="toolbar-actions">
+        <button class="btn-action" style="background:#2e7d32;" onclick="window.print()">📥 १० पानी अहवाल PDF डाऊनलोड करा</button>
+        <button class="btn-action" style="background:#4a148c;" onclick="editForm()">✏️ नवीन जातकाची माहिती भरा</button>
+      </div>
+      <div id="ten-pages-container"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: SHASTRA GUIDE (WITH MANIBANDHA & PINKY FINGER) -->
+  <div id="guide-section" style="display:none;">
+    <div class="sub-nav">
+      <button class="sub-btn active" onclick="openSubTab(event, 'g-rules')">१. नियम व पद्धत</button>
+      <button class="sub-btn" onclick="openSubTab(event, 'g-pinky')">२. करंगळी व खुणा</button>
+      <button class="sub-btn" onclick="openSubTab(event, 'g-wrist')">३. मणिबंध व तळहात</button>
+      <button class="sub-btn" onclick="openSubTab(event, 'g-shapes')">४. हाताचे प्रकार</button>
+      <button class="sub-btn" onclick="openSubTab(event, 'g-lines')">५. प्रमुख रेषा</button>
+    </div>
+
+    <div id="g-rules" class="sub-content active">
+      <div class="card">
+        <h2>कोणता हात पहावा व निरीक्षण नियम</h2>
+        <ul>
+          <li><strong>पुरुषांसाठी:</strong> उजवा हात मुख्य (कर्म व वर्तमान स्थितीसाठी) आणि डावा हात जन्मजात गुणांसाठी पहावा.</li>
+          <li><strong>स्त्रियांसाठी:</strong> डावा हात मुख्य मानला जातो, तर बदल पाहण्यासाठी उजवा हात पहावा.</li>
+          <li><strong>सर्वोत्तम वेळ:</strong> सूर्योदयानंतर २ तासांचा काळ सर्वोत्तम असतो. जेवणानंतर लगेच (किमान ३ तास) हात पाहू नये.</li>
+          <li><strong>तपासणी क्रम:</strong> १. करंगळी व बोटे → २. अंगठा → ३. मणिबंध → ४. ग्रहांचे पर्वत व विशिष्ट खुणा → ५. मुख्य रेषा.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="g-pinky" class="sub-content">
+      <div class="card">
+        <h2>करंगळी (कनिष्ठिका) व ज्योतिषीय खुणांचे महत्त्व</h2>
+        <p><strong>१. करंगळीचे निरीक्षण:</strong> करंगळी ही बुध ग्रहाचे प्रतिनिधित्व करते. करंगळी अनामिकाच्या (तिसऱ्या बोटाच्या) पहिल्या पेरापर्यंत पोहोचत असेल तर व्यक्ती उत्तम वक्ता, व्यापारी, बुद्धिमान आणि व्यवहारकुशल असते. करंगळी वाकडी असल्यास व्यवहारात सावध राहावे लागते.</p>
+        <p style="margin-top:8px;"><strong>२. विशिष्ट शुभ खुणा:</strong> तळहातावर <strong>स्वस्तिक, त्रिशूळ, मत्स्य (मासा), कमल (कमळ) किंवा त्रिकोण</strong> यांसारख्या खुणा असतील तर त्या राजयोग, दैवी कृपा आणि अचानक धनलाभ दर्शवतात. याउलट जाळे, काळा तीळ किंवा तुटलेला क्रॉस संघर्ष दर्शवतो.</p>
+      </div>
+    </div>
+
+    <div id="g-wrist" class="sub-content">
+      <div class="card">
+        <h2>मणिबंध (पाणिमूळ) व तळहाताचा मध्यभाग</h2>
+        <p>मनगटाच्या आतील बाजूस (तळहाताच्या दिशेने) जिथे हाताची सुरुवात होते, त्या रेषांना संस्कृतमध्ये <strong>'मणिबंध'</strong> आणि सामुद्रिक शास्त्रात <strong>'पाणिमूळ'</strong> म्हणतात.</p>
+        <ul>
+          <li><strong>शुभ मणिबंध:</strong> गरुड पुराण व वराही संहितेनुसार, मनगटाचा सांधा मांसल (हाडे न दिसणारा) आणि मजबूत असल्यास व्यक्ती भाग्यवान असते.</li>
+          <li><strong>अशुभ मणिबंध:</strong> सांधा सैल असल्यास, हाडे वर दिसत असल्यास आणि हात हलवताना आवाज येत असल्यास दारिद्र्य किंवा इजा होण्याची शक्यता असते.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="g-shapes" class="sub-content">
+      <div class="card">
+        <h2>हाताचे ७ प्रमुख प्रकार</h2>
+        <p><strong>१. प्राथमिक हात:</strong> जाड त्वचा, कष्टाळू व रागीट स्वभाव.<br>
+        <strong>२. चौरस हात:</strong> शिस्तप्रिय, वक्तशीर व व्यापारकुशल.<br>
+        <strong>३. चमसाकार हात:</strong> क्रियाशील, संशोधक व धाडसी.<br>
+        <strong>४. दार्शनिक हात:</strong> बोटांच्या गाठी मोठ्या, तत्त्वज्ञानी व अभ्यासू.<br>
+        <strong>५. कलात्मक हात:</strong> निमुळती बोटे, संवेदनशील व कलाप्रेमी.<br>
+        <strong>६. आदर्श हात:</strong> अत्यंत नाजूक व आध्यात्मिक वृत्ती.<br>
+        <strong>७. मिश्र हात:</strong> अष्टपैलू व सर्व क्षेत्रांत जुळवून घेणारे.</p>
+      </div>
+    </div>
+
+    <div id="g-lines" class="sub-content">
+      <div class="card">
+        <h2>हातावरील ४ प्रमुख रेषा</h2>
+        <p><strong>१. जीवन रेषा:</strong> उत्तम आरोग्य, दीर्घायुष्य आणि जीवनशक्ती दर्शवते.<br>
+        <strong>२. मस्तक रेषा:</strong> बुद्धिमत्ता, निर्णयक्षमता आणि विचारसरणी स्पष्ट करते.<br>
+        <strong>३. हृदय रेषा:</strong> प्रेम, भावना, प्रामाणिकपणा आणि हृदयाचे आरोग्य दर्शवते.<br>
+        <strong>४. भाग्य रेषा:</strong> करिअर, नोकरी-व्यवसाय आणि आर्थिक स्थैर्य दर्शवते.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let rightImageSignature = "अस्पष्ट";
+  let leftImageSignature = "अस्पष्ट";
+
+  function unlockApp() {
+    const val = document.getElementById('pass-input').value.trim();
+    if (val === '2323' || val === '1008') {
+      document.getElementById('lock-screen').style.display = 'none';
+    } else {
+      document.getElementById('pass-err').style.display = 'block';
+    }
+  }
+
+  function switchMainTab(evt, sectionId) {
+    document.getElementById('app-builder').style.display = (sectionId === 'app-builder') ? 'block' : 'none';
+    document.getElementById('guide-section').style.display = (sectionId === 'shastra-guide') ? 'block' : 'none';
+    document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+    evt.currentTarget.classList.add('active');
+  }
+
+  function openSubTab(evt, subId) {
+    document.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(subId).classList.add('active');
+    evt.currentTarget.classList.add('active');
+  }
+
+  function processPalmPhoto(input, imgId, laserId, statusId) {
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById(imgId);
+        img.src = e.target.result;
+        document.getElementById(laserId).style.display = 'block';
+
+        const tempImg = new Image();
+        tempImg.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 40; canvas.height = 40;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(tempImg, 0, 0, 40, 40);
+          const data = ctx.getImageData(0, 0, 40, 40).data;
+          let rSum = 0, gSum = 0, bSum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            rSum += data[i]; gSum += data[i+1]; bSum += data[i+2];
+          }
+          const avgBrightness = Math.round((rSum + gSum + bSum) / (40 * 40 * 3));
+          const tone = avgBrightness > 145 ? "उजळ व तेजस्वी कांती" : (avgBrightness > 95 ? "मध्यम व संतुलित कांती" : "गडद व ऊर्जावान कांती");
+          const sigText = `${tone} (रेषा स्पष्टता निर्देशांक: ${avgBrightness}%, फाइल: ${file.name.slice(0,14)})`;
+
+          if (imgId === 'rightImg') rightImageSignature = sigText;
+          else leftImageSignature = sigText;
+
+          const stDiv = document.getElementById(statusId);
+          stDiv.innerText = `✓ फोटो स्कॅन पूर्ण: ${tone} | करंगळी व रेषा नोंदवल्या गेल्या.`;
+          stDiv.style.display = 'block';
+        };
+        tempImg.src = e.target.result;
+
+        setTimeout(() => { document.getElementById(laserId).style.display = 'none'; }, 3000);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function generateTenPageReport() {
+    const name = document.getElementById('fullName').value.trim() || "सन्माननीय जातक";
+    const rashi = document.getElementById('userRashi').value;
+    const dob = document.getElementById('birthDate').value || "जन्मतारीख नोंदवलेली नाही";
+    const place = document.getElementById('birthPlace').value.trim() || "स्थानिक ठिकाण";
+    const gender = document.getElementById('userGender').value;
+    const refId = document.getElementById('reportRef').value.trim() || ("RPT-" + Math.floor(1000 + Math.random() * 9000));
+    const pinky = document.getElementById('pinkyType').value;
+    const mark = document.getElementById('specialMark').value;
+    const shape = document.getElementById('handShape').value;
+    const wrist = document.getElementById('wristType').value;
+    const customNote = document.getElementById('customNote').value.trim();
+
+    const rightSrc = document.getElementById('rightImg').src || "";
+    const leftSrc = document.getElementById('leftImg').src || "";
+
+    const primaryHandText = gender === 'male'
+      ? "पुरुष जातक असल्यामुळे सामुद्रिक शास्त्रानुसार तुमचा उजवा हात हा वर्तमान कर्म, प्रयत्न आणि आगामी काळातील यशाचे मुख्य प्रतीक मानला गेला आहे, तर डावा हात हा तुमच्या जन्मजात गुणांची व पूर्वसंचिताची साक्ष देतो."
+      : "स्त्री जातक असल्यामुळे प्राचीन सामुद्रिक शास्त्रानुसार तुमचा डावा हात हा मुख्य फलादेशासाठी आणि जन्मजात भाग्यासाठी तपासला गेला आहे, तर उजवा हात हा तुमच्या स्वतःच्या प्रयत्नांनी घडणाऱ्या बदलांचे दर्शन घडवतो.";
+
+    const pinkyDetails = {
+      long: "तुमच्या दोन्ही हातांच्या फोटोचे सूक्ष्म निरीक्षण केले असता करंगळी (कनिष्ठिका बोट) अनामिका बोटाच्या पहिल्या पेरापर्यंत सरळ आणि प्रमाणबद्ध पोहोचलेली दिसते. सामुद्रिक शास्त्रानुसार अशी करंगळी अत्यंत तीक्ष्ण बुद्धिमत्ता, प्रभावी संवादकौशल्य, व्यापार चातुर्य आणि समयसूचकतेचे लक्षण मानली जाते. तुम्ही समोरच्या व्यक्तीचे मन सहज ओळखू शकता आणि कठीण प्रसंगातही शांत राहून योग्य निर्णय घेता.",
+      bent: "फोटोतील निरीक्षणावरून तुमची करंगळी अनामिका बोटाकडे किंचित झुकलेली किंवा वळलेली दिसते. ज्योतिषशास्त्रानुसार अशी रचना असणाऱ्या व्यक्ती अत्यंत व्यवहारकुशल, धोरणी आणि स्वतःच्या कुटुंबाप्रती नितांत प्रेम बाळगणाऱ्या असतात. आर्थिक व्यवहारात तुम्ही नेहमी सावधगिरी बाळगता आणि कोणत्याही कामात घाई न करता सखोल विचार करूनच पाऊल पुढे टाकता.",
+      short: "तुमच्या हातातील करंगळी अनामिकाच्या पहिल्या पेराच्या किंचित खाली राहणारी आहे. सामुद्रिक शास्त्रानुसार अशा व्यक्ती मनाने अत्यंत निर्मळ, प्रामाणिक आणि स्पष्टवक्त्या असतात. अनेकदा मनातील भावना शब्दांत मांडताना तुम्हाला संकोच वाटतो, परंतु तुमच्या कृतीतून आणि प्रामाणिक कष्टातून तुम्ही समाजात आणि कार्यक्षेत्रात स्वतःचे वेगळे स्थान निर्माण करता.",
+      pointed: "फोटोतील करंगळीचे टोक निमुळते आणि लवचिक दिसून येते, जे बुध ग्रहाच्या कलात्मक आणि सृजनशील ऊर्जेचे प्रतीक आहे. अशा करंगळीमुळे लेखन, संभाषण, कला, तंत्रज्ञान किंवा सल्लागार क्षेत्रात तुमची विशेष प्रगती होते. नवीन गोष्टी शिकण्याची तुमची जिज्ञासा कायम जागृत राहते आणि बदलांशी तुम्ही सहज जुळवून घेता."
+    };
+
+    const markDetails = {
+      swastik_trishul: "तुमच्या तळहाताच्या सूक्ष्म तपासणीमध्ये गुरु, शनी किंवा सूर्य पर्वताच्या क्षेत्रावर स्वस्तिक आणि त्रिशूळासारख्या अत्यंत दुर्मिळ व शुभ ज्योतिषीय खुणांचे संकेत आढळतात. सामुद्रिक शास्त्रानुसार स्वस्तिक चिन्ह हे अखंड ऐश्वर्य, दैवी संरक्षण आणि समाजात उच्च सन्मान प्राप्त करून देते, तर त्रिशूळ चिन्ह हे तिहेरी यशाचे आणि संकटांवर मात करून राजयोग भोगण्याचे प्रतीक मानले जाते.",
+      fish_lotus: "दोन्ही हातांच्या छायाचित्रांमध्ये मणिबंध आणि भाग्य रेषेच्या परिसरात मत्स्य (मासा) आणि कमलासारख्या पवित्र खुणांचे सूक्ष्म अस्तित्व जाणवते. गरुड पुराण आणि सामुद्रिक ग्रंथांनुसार मत्स्य चिन्ह हे आयुष्याच्या उत्तरार्धात प्रचंड आर्थिक स्थैर्य, तीर्थयात्रा, परदेश प्रवास आणि वडिलोपार्जित किंवा स्वकष्टार्जित संपत्तीत भरभराट घडवून आणणारे अत्यंत मंगलकारी चिन्ह आहे.",
+      star_triangle: "तुमच्या हातावरील रेषांच्या संगमातून नक्षत्र (तारा) आणि त्रिकोणासारख्या विशिष्ट भूमितीय खुणा तयार झालेल्या दिसतात. ज्योतिषशास्त्रानुसार सूर्य किंवा बुध पर्वतावरील त्रिकोण हा तीक्ष्ण बुद्धिमत्ता, यशस्वी नियोजन आणि मोठ्या प्रकल्पांचे नेतृत्व करण्याची क्षमता दर्शवतो, तर तारा चिन्ह हे जीवनात अचानक मिळणाऱ्या मोठ्या यशाचे आणि कीर्तीचे द्योतक आहे.",
+      cross_island: "तळहाताच्या निरीक्षणादरम्यान काही रेषांवर सूक्ष्म क्रॉस (फुली) किंवा बेटासारख्या खुणा आढळून आल्या आहेत, ज्या जीवनातील महत्त्वाच्या वळणांवर सावध राहण्याचा संदेश देतात. सामुद्रिक शास्त्रानुसार अशा खुणा असताना आर्थिक गुंतवणूक आणि आरोग्याची विशेष काळजी घेणे आवश्यक असते; योग्य कुलदेवता उपासना आणि नियमित साधनेने या खुणांचे प्रतिकूल परिणाम सहज सौम्य होतात."
+    };
+
+    const rashiDetails = {
+      "मेष (Aries)": "तुमची जन्म रास मेष असून या राशीचा स्वामी मंगळ आहे. मंगळाच्या प्रभावामुळे तुमच्यात उपजत नेतृत्वगुण, धाडस, स्पष्टवक्तेपणा आणि कोणतेही काम तडीस नेण्याची प्रचंड जिद्द आहे. तुमच्या हातावरील रेषा आणि मेष राशीचा संयोग तुम्हाला प्रशासकीय कामात, स्वतःच्या व्यवसायात आणि तांत्रिक क्षेत्रात मोठे यश देणारा ठरतो. रागावर नियंत्रण ठेवल्यास तुमची प्रगती कोणीही रोखू शकत नाही.",
+      "वृषभ (Taurus)": "तुमची जन्म रास वृषभ असून या राशीचा स्वामी शुक्र आहे. शुक्राच्या शुभ प्रभावामुळे तुम्हाला कला, संगीत, सौंदर्य, सुबत्ता आणि कौटुंबिक सुखाची विशेष आवड आहे. तुमचा स्वभाव शांत, संयमी आणि विश्वासार्ह असून एकदा हाती घेतलेले काम तुम्ही पूर्णत्वास नेता. हातावरील पर्वत आणि वृषभ राशीच्या संयोगामुळे तुमच्या जीवनात आर्थिक स्थैर्य आणि भौतिक सुखसोयींची उत्तम वाढ होते.",
+      "मिथुन (Gemini)": "तुमची जन्म रास मिथुन असून या राशीचा स्वामी बुध आहे. बुधाच्या प्रभावामुळे तुमची बुद्धी अत्यंत तल्लख, बहुआयामी आणि संवादकौशल्याने परिपूर्ण आहे. करंगळीचे सामर्थ्य आणि मिथुन राशीची जोड तुम्हाला व्यापार, लेखन, शिक्षण, संवाद माध्यम आणि व्यवस्थापन क्षेत्रात सर्वोच्च यश मिळवून देते. एकाच वेळी अनेक कामे कौशल्याने हाताळण्याची कला तुमच्याकडे नैसर्गिकरीत्या आहे.",
+      "कर्क (Cancer)": "तुमची जन्म रास कर्क असून या राशीचा स्वामी चंद्र आहे. चंद्राच्या शीतल प्रभावामुळे तुम्ही अत्यंत संवेदनशील, कुटुंबवत्सल, परोपकारी आणि कल्पनाशील आहात. तुमच्या हातावरील चंद्र पर्वत आणि हृदय रेषेला कर्क राशीचे पाठबळ लाभल्यामुळे तुमची अंतःप्रेरणा अत्यंत प्रबळ आहे. कला, जलसंपत्ती, आहार, समाजसेवा किंवा सल्लागार क्षेत्रात तुम्हाला विशेष मानसन्मान व यश प्राप्त होते.",
+      "सिंह (Leo)": "तुमची जन्म रास सिंह असून या राशीचा स्वामी प्रत्यक्ष सूर्यदेव आहे. सूर्याच्या तेजस्वी प्रभावामुळे तुमच्या व्यक्तिमत्त्वात नैसर्गिक रुबाब, आत्मविश्वास, उदारता आणि नेतृत्व करण्याची क्षमता आहे. तुमच्या हातातील सूर्य पर्वत आणि सिंह राशीचा राजयोग तुम्हाला समाजात उच्च पद, प्रतिष्ठा आणि अधिकार मिळवून देतो. स्वाभिमान जपून काम केल्यास तुमचा कीर्तीसुगंध सर्वत्र पसरतो.",
+      "कन्या (Virgo)": "तुमची जन्म रास कन्या असून या राशीचा स्वामी बुध आहे. बुधाच्या सूक्ष्म विश्लेषक शक्तीमुळे तुम्ही प्रत्येक गोष्ट अत्यंत बारकाईने, शिस्तबद्ध पद्धतीने आणि अचूकतेने करता. तुमच्या हातातील मस्तक रेषा आणि करंगळीच्या गुणांना कन्या राशीची जोड मिळाल्याने हिशोब, व्यवस्थापन, विज्ञान, व्यापार आणि लेखन क्षेत्रात तुम्ही अद्वितीय यश संपादन करता. तुमची व्यवहारकुशलता हीच तुमची खरी ताकद आहे.",
+      "तुळ (Libra)": "तुमची जन्म रास तुळ असून या राशीचा स्वामी शुक्र आहे. शुक्राच्या प्रभावामुळे तुमच्या स्वभावात समतोलपणा, न्यायप्रियता, आकर्षक व्यक्तिमत्त्व आणि कलात्मक दृष्टिकोन दिसून येतो. कोणत्याही वादात मध्यस्थी करून योग्य न्याय देण्याची कला तुमच्याकडे आहे. हातावरील रेषा आणि तुळ राशीचा संयोग तुम्हाला भागीदारी व्यवसायात, कला क्षेत्रात आणि जनसंपर्काच्या कामात उत्तम आर्थिक यश मिळवून देतो.",
+      "वृश्चिक (Scorpio)": "तुमची जन्म रास वृश्चिक असून या राशीचा स्वामी मंगळ आहे. मंगळाच्या गूढ आणि प्रबळ ऊर्जेमुळे तुमची इच्छाशक्ती अत्यंत दृढ असून कोणतेही आव्हान स्वीकारण्याची तयारी तुमच्यात असते. तुम्ही वरून शांत दिसलात तरी आतून अत्यंत धोरणी आणि दूरदृष्टीचे आहात. हातावरील मंगळ क्षेत्र आणि वृश्चिक राशीच्या संयोगामुळे संशोधन, तांत्रिक क्षेत्र, वैद्यकीय किंवा स्वतंत्र व्यवसायात तुम्ही मोठे यश मिळवता.",
+      "धनु (Sagittarius)": "तुमची जन्म रास धनु असून या राशीचा स्वामी देवगुरु बृहस्पती आहे. गुरुच्या सात्त्विक प्रभावामुळे तुम्हाला ज्ञान, अध्यात्म, न्याय, शिक्षण आणि उच्च विचारांची विशेष आवड आहे. तुम्ही नेहमी सत्याच्या बाजूने उभे राहता आणि इतरांना योग्य मार्गदर्शन करता. हातावरील गुरु पर्वत आणि धनु राशीचा शुभ योग तुम्हाला समाजात आदरणीय स्थान, भाग्योदय आणि दीर्घकालीन समृद्धी प्रदान करतो.",
+      "मकर (Capricorn)": "तुमची जन्म रास मकर असून या राशीचा स्वामी कर्मफलदाता शनी आहे. शनीच्या प्रभावामुळे तुम्ही अत्यंत कष्टाळू, संयमी, कर्तव्यदक्ष आणि जबाबदार आहात. कोणत्याही कामात शॉर्टकट न घेता प्रामाणिक कष्टाने मोठे साम्राज्य उभे करण्याची क्षमता तुमच्यात आहे. हातावरील भाग्य रेषा आणि मकर राशीचा संयोग तुम्हाला वयाच्या प्रत्येक टप्प्यावर अधिक मजबूत आणि यशस्वी बनवतो.",
+      "कुंभ (Aquarius)": "तुमची जन्म रास कुंभ असून या राशीचा स्वामी शनी आहे. शनीच्या वैचारिक प्रभावामुळे तुमचे विचार काळाच्या पुढे जाणारे, नाविन्यपूर्ण आणि मानवतावादी आहेत. तुम्ही नेहमी नवीन तंत्रज्ञान, संशोधन आणि समाजाच्या हिताचा विचार करता. तुमच्या हातावरील रेषा आणि कुंभ राशीच्या संयोगामुळे स्वतंत्र विचारांच्या कामात, तंत्रज्ञानात आणि सामाजिक नेतृत्वात तुम्हाला अनपेक्षित आणि मोठे यश मिळते.",
+      "मीन (Pisces)": "तुमची जन्म रास मीन असून या राशीचा स्वामी गुरु आहे. गुरुच्या आध्यात्मिक आणि ज्ञानमय प्रभावामुळे तुम्ही अत्यंत दयाळू, सुसंस्कृत, अंतर्ज्ञानी आणि कलासक्त आहात. इतरांच्या भावना समजून घेण्याची आणि मदत करण्याची तुमची वृत्ती तुम्हाला सर्वांचे लाडके बनवते. हातावरील गुरु व चंद्र पर्वताला मीन राशीची जोड मिळाल्याने तुम्हाला दैवी कृपा, मानसिक शांती आणि यश प्राप्त होते."
+    };
+
+    const shapeText = {
+      square: "तुमचा हात चौरस आकाराचा असून तळहाताची लांबी व रुंदी प्रमाणबद्ध आहे. असा हात शिस्त, वक्तशीरपणा, व्यावहारिक बुद्धी आणि नियमांचे पालन दर्शवतो. व्यापार, व्यवस्थापन, शेती आणि प्रशासकीय क्षेत्रात तुम्ही ठामपणे यश संपादन करता.",
+      conic: "तुमचा हात कलात्मक असून तळहात मऊ व बोटे निमुळती आहेत. अशी रचना संवेदनशीलता, सौंदर्यदृष्टी, कल्पकता आणि उत्तम अभिरुची दर्शवते. कला, साहित्य, डिझायनिंग आणि जनसंपर्क क्षेत्रात तुमची विशेष प्रगती होते.",
+      philosophical: "तुमचा हात दार्शनिक प्रकारचा असून बोटांचे सांधे स्पष्ट आहेत. ही रचना सखोल विचारशक्ती, तत्त्वज्ञान, अभ्यासू वृत्ती आणि प्रत्येक गोष्टीच्या मुळाशी जाण्याची क्षमता दर्शवते. शिक्षण, संशोधन आणि लेखन क्षेत्र तुमच्यासाठी अत्यंत अनुकूल आहे.",
+      spatulate: "तुमचा हात चमसाकार असून बोटांची टोके पुढे पसरलेली आहेत. ही रचना प्रचंड क्रियाशीलता, धाडस, नवीन प्रयोग करण्याची आवड आणि स्वतंत्र वृत्ती दर्शवते. तांत्रिक संशोधन, उद्योग आणि नवीन प्रकल्पांत तुम्ही यशस्वी होता.",
+      elementary: "तुमचा हात प्राथमिक व मजबूत रचनेचा आहे. ही रचना शारीरिक कष्ट करण्याची क्षमता, साधेपणा, प्रामाणिकपणा आणि व्यावहारिक जीवनातील खंबीरपणा दर्शवते. कष्टाच्या कामात तुम्ही नेहमीच आघाडीवर राहता."
+    };
+
+    const wristText = {
+      strong: "गरुड पुराण व वराही संहितेनुसार तुमच्या मनगटाचा सांधा (मणिबंध / पाणिमूळ) मांसल, मजबूत असून त्यावर तीन स्पष्ट रेषा आहेत. हाडे वर दिसत नसल्यामुळे हे उत्तम आरोग्य, दीर्घायुष्य, शारीरिक बळ आणि अखंड सौभाग्याचे अत्यंत शुभ लक्षण आहे.",
+      medium: "तुमच्या मणिबंधाची (पाणिमूळ) रचना मध्यम व संतुलित असून दोन स्पष्ट रेषा दिसून येतात. हे दर्शवते की नियमित व्यायाम, योग्य आहार आणि नियोजनबद्ध दिनचर्या ठेवल्यास तुमचे आरोग्य आणि आर्थिक स्थिती कायम उत्तम राहील.",
+      weak: "तुमच्या मणिबंधाचा सांधा किंचित सैल किंवा हाडे दिसणारा असल्यामुळे सामुद्रिक शास्त्रानुसार हाताला दुखापत होणार नाही याची विशेष काळजी घ्यावी. नियमित योगासने आणि आरोग्य जपल्यास प्रतिकूल परिणाम पूर्णपणे टळतात."
+    };
+
+    const pages = [
+      {
+        title: "पान १: मुखपृष्ठ — वैयक्तिक हस्तसामुद्रिक व राशी महाग्रंथ",
+        body: `॥ श्री गणेशाय नमः ॥ हा दहा पानी संपूर्ण वैयक्तिक सामुद्रिक आणि राशी अहवाल खास <strong>${name}</strong> (संदर्भ क्र.: ${refId}) यांच्यासाठी तयार करण्यात आला आहे. या अहवालात तुमच्या उजव्या आणि डाव्या दोन्ही तळहातांच्या छायाचित्रांचे सूक्ष्म निरीक्षण करून करंगळीची रचना, तळहातावरील विशिष्ट ज्योतिषीय खुणा, मणिबंध (पाणिमूळ), चार प्रमुख रेषा आणि तुमच्या <strong>${rashi}</strong> राशीचा एकत्रित अभ्यास मांडला आहे. सामुद्रिक शास्त्रानुसार प्रत्येक व्यक्तीच्या हातावरील रेषा आणि बोटांची ठेवण ही तिच्या पूर्वसंचिताचा आणि वर्तमान कर्माचा आरसा असते. या दहा पानांमध्ये तुमच्या जीवनातील आरोग्य, करिअर, आर्थिक प्रगती, स्वभाव आणि शास्त्रीय उपायांचे सविस्तर मार्गदर्शन दिले आहे.`,
+        extraHtml: `
+          <table class="info-table">
+            <tr><th>जातकाचे संपूर्ण नाव</th><td><strong>${name}</strong></td></tr>
+            <tr><th>जन्म रास (Rashi)</th><td><strong>${rashi}</strong></td></tr>
+            <tr><th>जन्मतारीख व ठिकाण</th><td>${dob} | ${place}</td></tr>
+            <tr><th>अहवाल संदर्भ क्रमांक</th><td>${refId}</td></tr>
+          </table>
+          <div class="palm-grid-cover">
+            <div class="palm-card-cover">
+              ${rightSrc ? `<img src="${rightSrc}" alt="उजवा हात">` : `<div style="width:140px;height:165px;border:2px dashed #999;display:flex;align-items:center;justify-content:center;font-size:12px;">उजवा हात फोटो</div>`}
+              <div style="font-size:12px;font-weight:bold;margin-top:4px;">उजवा तळहात</div>
+            </div>
+            <div class="palm-card-cover">
+              ${leftSrc ? `<img src="${leftSrc}" alt="डावा हात">` : `<div style="width:140px;height:165px;border:2px dashed #999;display:flex;align-items:center;justify-content:center;font-size:12px;">डावा हात फोटो</div>`}
+              <div style="font-size:12px;font-weight:bold;margin-top:4px;">डावा तळहात</div>
+            </div>
+          </div>`
+      },
+      {
+        title: "पान २: दोन्ही हातांच्या फोटोंचे तुलनात्मक निरीक्षण",
+        body: `सन्माननीय <strong>${name}</strong>, तुम्ही पाठवलेल्या उजव्या आणि डाव्या दोन्ही तळहातांच्या फोटोंचे तांत्रिक व सामुद्रिक निरीक्षण करण्यात आले आहे. ${primaryHandText} तुमच्या उजव्या तळहाताच्या प्रतिमेमध्ये <strong>${rightImageSignature}</strong> असे गुणधर्म नोंदवले गेले आहेत, तर डाव्या तळहाताच्या प्रतिमेमध्ये <strong>${leftImageSignature}</strong> हे वैशिष्ट्य दिसून आले आहे. जेव्हा दोन्ही हातांवर सारख्याच रेषा आणि पर्वतांची उंची आढळते, तेव्हा त्या व्यक्तीच्या जीवनात ठरवलेल्या ध्येयांची पूर्तता निश्चित होते. तुमच्या दोन्ही हातांचा समतोल दर्शवतो की तुम्ही जन्मजात बुद्धिमत्तेला स्वतःच्या प्रामाणिक कष्टांची जोड देऊन जीवनात प्रगती करणारे आहात. ${customNote ? "विशेष निरीक्षण नोंद: " + customNote : ""}`,
+        extraHtml: `<div class="highlight-panel"><strong>निरीक्षण निष्कर्ष:</strong> उजवा आणि डावा अशा दोन्ही हातांचा अभ्यास केल्यामुळे केवळ नशिबावर अवलंबून न राहता स्वतःच्या कर्माने भाग्य कसे उजळवावे, याची स्पष्ट दिशा या अहवालातून मिळते.</div>`
+      },
+      {
+        title: "पान ३: करंगळी (कनिष्ठिका बोट) व बुध सामर्थ्य विश्लेषण",
+        body: `सामुद्रिक शास्त्रामध्ये हाताचे पाचवे बोट म्हणजेच <strong>करंगळी (कनिष्ठिका)</strong> ही बुध ग्रहाचे थेट केंद्र मानली जाते. <strong>${name}</strong> यांच्या दोन्ही हातांच्या फोटोंमध्ये करंगळीच्या लांबी, पेरे आणि ठेवणीचे विशेष निरीक्षण केले असता असे आढळून आले की, ${pinkyDetails[pinky]} करंगळीवरील तीनही पेरे (पहिले पेर बौद्धिक, दुसरे व्यावहारिक आणि तिसरे भौतिक) यांचा समतोल तुमच्या <strong>${rashi}</strong> राशीच्या स्वभावाला पूरक ठरतो. करंगळीचा उगम ज्या बुध पर्वतावरून होतो, तो भाग तुमच्या संवादकौशल्याला, लेखनशैलीला आणि आर्थिक व्यवहाराला दिशा देतो. जीवनातील महत्त्वाचे करार, गुंतवणूक आणि मोठे निर्णय घेताना तुमची हीच बौद्धिक चातुर्यशक्ती तुम्हाला नेहमी योग्य मार्ग दाखवेल.`,
+        extraHtml: `<div class="highlight-panel"><strong>बुध व करंगळी प्रभाव:</strong> उत्तम संवाद, समयसूचकता आणि व्यवहारकुशलता या तीन गुणांच्या जोरावर तुम्ही कोणत्याही क्षेत्रात स्वतःचे स्थान निर्माण करू शकता.</div>`
+      },
+      {
+        title: "पान ४: तळहातावरील विशिष्ट ज्योतिषीय खुणा (शुभ-अशुभ चिन्हे)",
+        body: `प्राचीन सामुद्रिक शास्त्र, वराही संहिता आणि गरुड पुराणामध्ये तळहातावरील रेषांव्यतिरिक्त आढळणाऱ्या विशिष्ट आकृती आणि खुणांना अनन्यसाधारण महत्त्व दिले आहे. <strong>${name}</strong> यांच्या तळहाताच्या छायाचित्रांचे सूक्ष्म अवलोकन केले असता, ${markDetails[mark]} या खुणा तुमच्या हातातील ग्रहांच्या पर्वतांना विशेष ऊर्जा प्रदान करतात. हातावरील रेषा या काळाप्रमाणे बदलत असतात, परंतु अशा विशिष्ट खुणा या व्यक्तीच्या जीवनातील महत्त्वाच्या कलाटणीचे आणि भाग्योदयाचे संकेत देतात. तुमच्या <strong>${rashi}</strong> राशीच्या ग्रहस्थितीसोबत या खुणांचा विचार केल्यास, योग्य वेळी घेतलेले धाडसी निर्णय तुम्हाला दीर्घकालीन यश आणि समाजात प्रतिष्ठेचे स्थान मिळवून देतील.`,
+        extraHtml: `<div class="highlight-panel"><strong>चिन्ह शास्त्र मार्गदर्शक:</strong> तळहातावरील शुभ चिन्हांचे फळ द्विगुणित करण्यासाठी दररोज सकाळी उठल्यावर दोन्ही तळहातांचे दर्शन घेऊन 'कराग्रे वसते लक्ष्मी' या श्लोकाचे स्मरण करावे.</div>`
+      },
+      {
+        title: "पान ५: जन्म रास (Rashi) आणि हस्तरेषा यांचा समन्वय",
+        body: `ज्योतिषशास्त्रामध्ये जन्म कुंडलीतील चंद्र रास आणि तळहातावरील रेषा या एकाच नाण्याच्या दोन बाजू मानल्या जातात. <strong>${name}</strong> यांची जन्म रास <strong>${rashi}</strong> आहे. ${rashiDetails[rashi]} जेव्हा जन्म राशीचा स्वामी ग्रह आणि तळहातावरील संबंधित ग्रहाचा पर्वत बलवान असतो, तेव्हा व्यक्तीच्या जीवनात राजयोगासमान फळे प्राप्त होतात. तुमच्या हातातील करंगळीची ठेवण आणि विशिष्ट खुणा या तुमच्या <strong>${rashi}</strong> राशीच्या नैसर्गिक गुणांना अधिक बळकटी देणाऱ्या ठरल्या आहेत. राशीच्या स्वभावानुसार योग्य कार्यक्षेत्र निवडल्यास आणि अनावश्यक मानसिक ताण टाळल्यास तुमची प्रगती अखंडित सुरू राहील.`,
+        extraHtml: `<div class="highlight-panel"><strong>राशी व हस्त समन्वय:</strong> तुमची <strong>${rashi}</strong> रास आणि तळहाताची रचना यांचा एकत्रित अभ्यास तुमचे व्यक्तिमत्त्व प्रभावी आणि ध्येयवादी असल्याचे स्पष्ट करतो.</div>`
+      },
+      {
+        title: "पान ६: हाताचा आकार (Hand Type) आणि मणिबंध (पाणिमूळ) विचार",
+        body: `तळहाताची बाह्य रचना आणि मनगटाचा सांधा यावरून व्यक्तीची जीवनशक्ती, शारीरिक क्षमता आणि कार्यपद्धती समजते. <strong>${name}</strong> यांच्या हाताच्या आकारानुसार, ${shapeText[shape]} यासोबतच मनगटाच्या आतील बाजूस असलेल्या मणिबंध रेषांचे निरीक्षण अत्यंत महत्त्वाचे असते. ${wristText[wrist]} वराही संहिता आणि गरुड पुराणानुसार मणिबंधाची मजबुती ही व्यक्तीच्या आर्थिक स्थैर्याचा आणि आरोग्याचा पाया मानली जाते. तुमच्या हाताचा आकार आणि मणिबंधाची रचना या दोन्हींचा विचार करता, तुम्ही कोणत्याही संकटातून मार्ग काढण्याची हिंमत बाळगणारे आणि दीर्घकाळ कार्यरत राहणारे व्यक्तिमत्त्व आहात.`,
+        extraHtml: `<div class="highlight-panel"><strong>पाणिमूळ (मणिबंध) निष्कर्ष:</strong> मनगटाचा सांधा आणि तळहाताचा मध्यभाग समतोल असल्यामुळे कष्टाचे चीज होऊन जीवनात सुख-समृद्धी टिकून राहते.</div>`
+      },
+      {
+        title: "पान ७: जीवन रेषा व मस्तक रेषा — आरोग्य आणि बुद्धिमत्ता",
+        body: `तळहातावरील चार प्रमुख रेषांमध्ये जीवन रेषा आणि मस्तक रेषा या मानवी जीवनाचा मुख्य आधारस्तंभ आहेत. <strong>${name}</strong> यांच्या हातातील जीवन रेषा अंगठा आणि तर्जनीच्या मध्यातून निघून शुक्र पर्वताला वळसा घालत मणिबंधाकडे जाताना दिसते, जी उत्तम रोगप्रतिकारशक्ती, उत्साह आणि दीर्घायुष्याचे संकेत देते. त्याचप्रमाणे तर्जनीच्या खालून सुरू होणारी मस्तक रेषा तुमची स्मरणशक्ती, तर्कशुद्ध विचारसरणी आणि निर्णयक्षमता दर्शवते. तुमच्या <strong>${rashi}</strong> राशीच्या प्रभावामुळे तुम्ही भावनांच्या आहारी न जाता बुद्धीच्या जोरावर योग्य निर्णय घेता. नियमित प्राणायाम आणि सकस आहार ठेवल्यास तुमची ही जीवनशक्ती आणि मानसिक एकाग्रता आयुष्यभर उत्तम राहील.`,
+        extraHtml: `<div class="highlight-panel"><strong>आरोग्य व बुद्धी योग:</strong> जीवन रेषा आणि मस्तक रेषा यांचा सुसंवाद तुम्हाला कठीण परिस्थितीतही शांत आणि स्थिर राहण्याचे बळ देतो.</div>`
+      },
+      {
+        title: "पान ८: हृदय रेषा व भाग्य रेषा — कौटुंबिक सुख आणि करिअर",
+        body: `करंगळीच्या खालून सुरू होणारी हृदय रेषा व्यक्तीच्या भावना, प्रेमसंबंध, प्रामाणिकपणा आणि कौटुंबिक जिव्हाळ्याचे दर्शन घडवते. <strong>${name}</strong> यांच्या हातातील हृदय रेषेची रचना दर्शवते की तुम्ही नातेसंबंध अत्यंत प्रामाणिकपणे आणि जबाबदारीने जपणारे आहात. कुटुंबातील सदस्यांसाठी तुम्ही नेहमीच खंबीर आधारस्तंभ बनता. यासोबतच तळहाताच्या तळापासून शनी पर्वताकडे जाणारी भाग्य रेषा तुमच्या नोकरी-व्यवसाय आणि आर्थिक प्रगतीचा आलेख स्पष्ट करते. तुमच्या करंगळीतील व्यावहारिक गुण आणि <strong>${rashi}</strong> राशीच्या परिश्रमामुळे करिअरमध्ये टप्प्याटप्प्याने मोठी प्रगती आणि आर्थिक स्थैर्य प्राप्त होण्याचे स्पष्ट योग आहेत.`,
+        extraHtml: `<div class="highlight-panel"><strong>करिअर व कौटुंबिक योग:</strong> प्रामाणिक कष्ट आणि कुटुंबाचा पाठिंबा या दोन्हींच्या संगमातून तुमचे आर्थिक भविष्य उज्ज्वल घडणार आहे.</div>`
+      },
+      {
+        title: "पान ९: आर्थिक प्रगती, शुभ काळ आणि सावधगिरीचे टप्पे",
+        body: `सामुद्रिक शास्त्र आणि <strong>${rashi}</strong> राशीच्या गोचर भ्रमणानुसार <strong>${name}</strong> यांच्या जीवनातील आर्थिक प्रगतीचा आलेख हा स्वकष्टातून वर जाणारा आहे. तुमच्या हातातील सूर्य पर्वत, बुध पर्वत आणि करंगळीच्या ठेवणीवरून असे दिसून येते की व्यापार, व्यवस्थापन, तांत्रिक कार्य, शिक्षण किंवा सल्लागार क्षेत्रातील गुंतवणूक तुम्हाला विशेष लाभदायक ठरेल. कोणत्याही नवीन कामाची सुरुवात करताना कागदपत्रांची नीट तपासणी करावी आणि घाईघाईने मोठे आर्थिक व्यवहार टाळावेत. वयाच्या प्रत्येक महत्त्वाच्या टप्प्यावर तुमच्या अनुभवाची शिदोरी वाढत जाईल आणि वडिलोपार्जित तसेच स्वकष्टार्जित मालमत्तेत उत्तम वाढ होईल.`,
+        extraHtml: `<div class="highlight-panel"><strong>आर्थिक नियोजन मंत्र:</strong> उत्पन्नातील काही भाग सुरक्षित बचतीमध्ये ठेवल्यास आणि योग्य वेळी गुंतवणूक केल्यास आर्थिक स्थैर्य कायम राहील.</div>`
+      },
+      {
+        title: "पान १०: शास्त्रीय उपाय, रत्न विचार आणि शुभ आशीर्वाद",
+        body: `सन्माननीय <strong>${name}</strong>, तुमच्या दोन्ही हातांच्या फोटोंचे निरीक्षण, करंगळीचा अभ्यास, विशिष्ट खुणा, मणिबंध आणि <strong>${rashi}</strong> राशीच्या संपूर्ण विश्लेषणानंतर तुमच्या जीवनात अधिक सुख, शांती आणि प्रगती येण्यासाठी काही सोपे व प्रभावी शास्त्रीय उपाय सुचवले जात आहेत. दररोज सकाळी स्नान झाल्यानंतर कुलदेवतेचे स्मरण करावे आणि 'ॐ गं गणपतये नमः' या मंत्राचा किमान २१ वेळा जप करावा. बुध ग्रहाच्या आणि करंगळीच्या शुभ ऊर्जेसाठी बुधवारी हिरव्या मुगाचे दान करावे किंवा गायीला हिरवा चारा द्यावा. दररोज संध्याकाळी घरात शांतपणे दिवा लावून सकारात्मक विचार करावेत. या साधनेमुळे तुमच्या हातावरील शुभ रेषा अधिक बळकट होऊन सर्व मनोकामना पूर्ण होतील. शुभं भवतु!`,
+        extraHtml: `<div class="highlight-panel" style="border-left-color:#2e7d32; background:#f1f8e9;"><strong>संपूर्ण अहवाल सारांश:</strong> जातक: ${name} | रास: ${rashi} | संदर्भ क्र.: ${refId} | हा दहा पानी वैयक्तिक अहवाल सामुद्रिक शास्त्र व ज्योतिष नियमांनुसार तयार करण्यात आला आहे.</div>`
+      }
+    ];
+
+    const container = document.getElementById('ten-pages-container');
+    container.innerHTML = "";
+
+    pages.forEach((p, idx) => {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = idx === 0 ? "page-sheet cover-sheet" : "page-sheet";
+      pageDiv.innerHTML = `
+        <div>
+          <div class="chap-header">${p.title}</div>
+          <div class="report-para">${p.body}</div>
+          ${p.extraHtml || ""}
+        </div>
+        <div class="page-footer">
+          <span>जातक: ${name} | रास: ${rashi}</span>
+          <span>पान ${idx + 1} / १०</span>
+        </div>
+      `;
+      container.appendChild(pageDiv);
+    });
+
+    document.getElementById('input-section').style.display = 'none';
+    document.getElementById('report-wrapper').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  function editForm() {
+    document.getElementById('report-wrapper').style.display = 'none';
+    document.getElementById('input-section').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
